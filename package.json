@@ -1,0 +1,22 @@
+{
+  "name": "playwright-demo",
+  "version": "1.0.0",
+  "description": "Azure App Testing & Playwright Demo — Todo App with E2E tests running on Playwright Workspaces",
+  "private": true,
+  "scripts": {
+    "test": "npx playwright test",
+    "test:ui": "npx playwright test --ui",
+    "test:headed": "npx playwright test --headed",
+    "test:cloud": "npx playwright test -c playwright.service.config.ts --workers=20",
+    "test:cloud:headed": "npx playwright test -c playwright.service.config.ts --workers=20 --headed",
+    "report": "npx playwright show-report",
+    "serve": "npx serve app -l 3000"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@azure/playwright": "^1.1.2",
+    "@azure/identity": "^4.6.0",
+    "dotenv": "^16.4.7",
+    "serve": "^14.2.4"
+  }
+}

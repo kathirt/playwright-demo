@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App — Playwright Demo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 data-testid="app-title">📝 Todo App</h1>
+      <p class="subtitle">Azure App Testing &amp; Playwright Demo</p>
+    </header>
+
+    <form data-testid="todo-form" class="todo-form">
+      <input
+        type="text"
+        data-testid="todo-input"
+        class="todo-input"
+        placeholder="What needs to be done?"
+        autocomplete="off"
+        required
+      />
+      <button type="submit" data-testid="add-button" class="add-button">Add</button>
+    </form>
+
+    <nav class="filters" data-testid="filters">
+      <button data-testid="filter-all" class="filter-btn active" data-filter="all">All</button>
+      <button data-testid="filter-active" class="filter-btn" data-filter="active">Active</button>
+      <button data-testid="filter-completed" class="filter-btn" data-filter="completed">Completed</button>
+    </nav>
+
+    <ul data-testid="todo-list" class="todo-list"></ul>
+
+    <footer class="todo-footer" data-testid="todo-footer">
+      <span data-testid="todo-count" class="todo-count">0 items left</span>
+      <button data-testid="clear-completed" class="clear-completed">Clear Completed</button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
