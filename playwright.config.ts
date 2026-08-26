@@ -14,11 +14,19 @@ dotenv.config();
  */
 export default defineConfig({
   testDir: './tests',
+  // The drift evaluation specs are pure Node-side checks with their own
+  // dedicated single-worker config (playwright.drift.config.ts) — they must
+  // not also run (5x, once per browser project) under this config.
+  testIgnore: '**/drift/evaluation/**',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 4 : undefined,
   timeout: 30_000,
+
+  // Run retries at the end in a single worker so a flaky test can't be
+  // influenced by whatever else was running alongside it.
+  retryStrategy: 'isolated',
 
   reporter: [
     ['html', { open: 'never' }],
@@ -30,6 +38,9 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    launchOptions: {
+      slowMo: parseInt(process.env.SLOW_MO || '0', 10),
+    },
   },
 
   projects: [
@@ -60,6 +71,6 @@ export default defineConfig({
     command: 'npx serve app -l 3000',
     port: 3000,
     reuseExistingServer: !process.env.CI,
-    timeout: 10_000,
+    timeout: 60_000,
   },
 });

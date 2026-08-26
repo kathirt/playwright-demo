@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model &amp; Prompt Drift Dashboard — Playwright Demo</title>
+  <link rel="stylesheet" href="drift.css">
+</head>
+<body>
+  <div class="drift-container">
+    <header>
+      <h1 data-testid="drift-title">🩺 Model &amp; Prompt Drift Dashboard</h1>
+      <p class="subtitle">
+        A regression / drift-detection harness for a fictional "TodoCoach" AI feature —
+        <a href="index.html" data-testid="back-to-app-link">back to the Todo app</a>
+      </p>
+      <p class="question-banner" data-testid="question-banner">
+        This dashboard answers three questions in order:
+        <strong>1.</strong> how do I detect prompt and model drift?
+        <strong>2.</strong> what is its business impact?
+        <strong>3.</strong> how do I address it using Microsoft Foundry?
+      </p>
+      <p class="honesty-banner" data-testid="honesty-banner">
+        ⚠️ <strong>Honest framing:</strong> every metric below is a deterministic, rule-based
+        check (hash match, JSON-shape check, keyword scan, or lexical token overlap) — none of it
+        is a semantic-quality judgment or a real LLM-graded evaluation. See
+        <a href="../README.md" data-testid="honesty-readme-link">README.md</a> for the full disclosure.
+      </p>
+    </header>
+
+    <section class="controls" aria-label="Drift dashboard controls">
+      <div class="control-group">
+        <label for="mode-select">Data source</label>
+        <select id="mode-select" data-testid="mode-select">
+          <option value="simulate">Simulate — authored scripted demo data</option>
+          <option value="replay">Replay — stored response fixtures</option>
+          <option value="live">Live — direct Foundry call (CLI only)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="scenario-select">Scenario</label>
+        <select id="scenario-select" data-testid="scenario-select">
+          <option value="baseline">Baseline (known-good)</option>
+          <option value="model-drift">Model drift candidate</option>
+          <option value="prompt-drift">Prompt drift candidate</option>
+        </select>
+      </div>
+
+      <button type="button" id="run-button" data-testid="run-button">Run evaluation</button>
+    </section>
+
+    <p
+      id="run-status"
+      data-testid="run-status"
+      class="run-status"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+    <section
+      id="live-instructions"
+      data-testid="live-instructions"
+      class="live-instructions"
+      hidden
+    >
+      <h2>Live mode is not available in this static dashboard</h2>
+      <p>
+        Direct Foundry calls require <code>@azure/identity</code>'s
+        <code>DefaultAzureCredential</code> running in Node — a browser page cannot hold Azure
+        credentials safely. To exercise live mode:
+      </p>
+      <ol>
+        <li>Set <code>DRIFT_FOUNDRY_URL</code> (and optionally <code>DRIFT_FOUNDRY_MODEL</code>,
+          <code>DRIFT_FOUNDRY_CANDIDATE_URL</code>, <code>DRIFT_FOUNDRY_CANDIDATE_MODEL</code>) in
+          your environment.</li>
+        <li>Run <code>npm run test:drift:live</code> from a terminal.</li>
+        <li>Optionally capture the response as a new replay fixture with
+          <code>npm run drift:capture -- --scenario=&lt;name&gt;</code>.</li>
+      </ol>
+    </section>
+
+    <section
+      id="overall-status"
+      data-testid="overall-status"
+      class="overall-status"
+      role="status"
+      aria-live="polite"
+    ></section>
+
+    <section
+      id="provenance-panel"
+      data-testid="provenance-panel"
+      class="provenance-panel"
+      aria-label="Data provenance"
+    >
+      <dl>
+        <dt>Mode</dt>
+        <dd data-testid="provenance-mode"></dd>
+        <dt>Provenance</dt>
+        <dd data-testid="provenance-value"></dd>
+        <dt>Note</dt>
+        <dd data-testid="provenance-note"></dd>
+      </dl>
+    </section>
+
+    <section id="cases-section" aria-label="Detection results">
+      <h2>1 &mdash; Did anything drift?</h2>
+      <section id="cases" data-testid="cases" aria-label="Evaluation cases"></section>
+    </section>
+
+    <section
+      id="impact-panel"
+      data-testid="impact-panel"
+      class="impact-panel"
+      aria-label="Business impact"
+    >
+      <h2>2 &mdash; What is the business impact?</h2>
+      <p class="modeled-banner" data-testid="impact-modeled-banner">
+        📐 <strong>Modeled estimate:</strong> these figures are arithmetic over the authored
+        assumptions in <code>app/drift/data/business-impact.json</code> &mdash; illustrative request
+        volumes and per-defect costs, <em>not</em> measured telemetry. Replace them with
+        finance-approved inputs before quoting any number to a stakeholder.
+      </p>
+      <div class="impact-headline">
+        <div class="impact-stat">
+          <span class="impact-label">Severity</span>
+          <strong data-testid="impact-severity"></strong>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-label">Exposure / month</span>
+          <strong data-testid="impact-monthly"></strong>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-label">Annualized</span>
+          <strong data-testid="impact-annual"></strong>
+        </div>
+        <div class="impact-stat">
+          <span class="impact-label">Requests at risk / month</span>
+          <strong data-testid="impact-at-risk"></strong>
+        </div>
+      </div>
+      <div id="impact-detail" data-testid="impact-detail"></div>
+    </section>
+
+    <section
+      id="remediation-panel"
+      data-testid="remediation-panel"
+      class="remediation-panel"
+      aria-label="Microsoft Foundry remediation plan"
+    >
+      <h2>3 &mdash; How do I address it in Microsoft Foundry?</h2>
+      <p class="modeled-banner" data-testid="remediation-note">
+        🛠️ Capability names and documentation links come from Microsoft Learn; the mapping from a
+        failing signal to a play is authored guidance for this demo. Nothing here calls Foundry
+        automatically &mdash; it selects and orders the actions a team should take.
+      </p>
+      <div id="remediation-plays" data-testid="remediation-plays"></div>
+      <h3>Standing practices (always on, drift or not)</h3>
+      <div id="remediation-standing" data-testid="remediation-standing"></div>
+    </section>
+  </div>
+
+  <script type="module" src="drift.js"></script>
+</body>
+</html>

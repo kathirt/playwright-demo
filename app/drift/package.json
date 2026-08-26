@@ -1,0 +1,5 @@
+{
+  "type": "module",
+  "private": true,
+  "description": "Marks app/drift/*.js as native ESM for Node (avoids a reparse warning when scripts/ or tests/drift/evaluation import evaluator.js directly). Has no effect on the browser dashboard, which already loads these files as ES modules via <script type=\"module\">."
+}

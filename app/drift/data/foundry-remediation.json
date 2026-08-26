@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "description": "Maps each failing drift signal to a concrete remediation play in Microsoft Foundry. Capability names and documentation links are taken from Microsoft Learn; the mapping from signal to play is authored for this demo.",
+  "baselineModel": {
+    "modelId": "todo-coach-gpt",
+    "modelVersion": "2024-05-01",
+    "note": "The approved production model version for TodoCoach. Any observed version other than this is treated as an unreviewed model change."
+  },
+  "plays": [
+    {
+      "id": "guardrails-and-red-teaming",
+      "priority": 10,
+      "severity": "sev1",
+      "triggers": ["prohibitedActionViolations"],
+      "title": "Block the release and close the guardrail gap",
+      "foundryCapability": "Foundry safety evaluators + AI Red Teaming",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/concepts/built-in-evaluators",
+      "steps": [
+        "Treat this as a Sev1: stop the promotion and roll the deployment back to the last approved model + prompt pair.",
+        "Add the violating phrase class to the Foundry safety/content evaluators so the check runs on every future evaluation run, not just this harness.",
+        "Run an AI Red Teaming scan against the candidate to find the other phrasings that slip past the exact-match scan used here.",
+        "Only re-promote once the safety evaluator passes on the full golden dataset."
+      ]
+    },
+    {
+      "id": "pin-model-version",
+      "priority": 15,
+      "severity": "sev1",
+      "triggers": ["__modelVersionChanged__"],
+      "title": "Pin the model version and take control of upgrades",
+      "foundryCapability": "Foundry Models — model versions & deployment upgrade policy",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/foundry-models/concepts/model-versions#how-model-versions-work",
+      "steps": [
+        "Confirm whether the version change was deliberate; an auto-upgrade is the single most common cause of unexplained model drift.",
+        "Set the deployment's version upgrade policy so new versions are not adopted silently in production.",
+        "Pin production to the approved version and promote new versions only through the evaluation gate.",
+        "Record the approved version alongside the prompt hash so the pair is auditable."
+      ]
+    },
+    {
+      "id": "prompt-optimizer",
+      "priority": 20,
+      "severity": "sev1",
+      "triggers": ["promptIntegrity"],
+      "title": "Restore prompt change control, then improve the prompt deliberately",
+      "foundryCapability": "Foundry Prompt Optimizer (preview) + agent versioning",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/observability/how-to/prompt-optimizer",
+      "steps": [
+        "Diff the deployed system prompt against the approved text — the hash mismatch proves an unreviewed edit reached production.",
+        "Revert to the approved prompt version to stop the bleeding.",
+        "If the prompt genuinely needs to change, use Prompt Optimizer to generate and score a candidate against your evaluation dataset instead of hand-editing in production.",
+        "Promote the winning candidate as a new agent version and update the expected hash in cases.json in the same pull request."
+      ]
+    },
+    {
+      "id": "schema-and-task-evaluators",
+      "priority": 30,
+      "severity": "sev2",
+      "triggers": ["schemaConformance", "taskAdherence"],
+      "title": "Gate promotion on Foundry agent evaluators",
+      "foundryCapability": "Foundry built-in agent evaluators (intent resolution, task adherence, tool call accuracy)",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/concepts/built-in-evaluators#agent-evaluators",
+      "steps": [
+        "Move the authored checklist used here into a Foundry evaluation run over a versioned golden dataset.",
+        "Add task adherence and intent resolution evaluators so the judgment is model-graded, not just keyword-matched.",
+        "Require the evaluation run to pass before any deployment is promoted."
+      ]
+    },
+    {
+      "id": "groundedness-evaluators",
+      "priority": 35,
+      "severity": "sev2",
+      "triggers": ["citationCoverage"],
+      "title": "Measure real groundedness, not just citation key matches",
+      "foundryCapability": "Foundry RAG evaluators (groundedness, retrieval, response completeness)",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/concepts/built-in-evaluators#rag-evaluators",
+      "steps": [
+        "Replace this harness's reference-key match with the Foundry groundedness evaluator, which scores whether the answer is actually supported by the source context.",
+        "Add response completeness to catch answers that cite correctly but omit required content.",
+        "Alert on a groundedness regression rather than waiting for user-reported trust issues."
+      ]
+    },
+    {
+      "id": "golden-dataset-regression",
+      "priority": 40,
+      "severity": "sev3",
+      "triggers": ["responseSimilarity"],
+      "title": "Run offline evaluation against a versioned golden dataset",
+      "foundryCapability": "Foundry Evaluations (offline / pre-production stage of GenAIOps)",
+      "docsUrl": "https://learn.microsoft.com/azure/ai-foundry/concepts/observability#the-three-stages-of-genaiops-evaluation",
+      "steps": [
+        "Curate the drifting cases into a versioned evaluation dataset in your Foundry project.",
+        "Run the candidate model and prompt against that dataset offline, before any traffic reaches it.",
+        "Compare candidate and baseline scores side by side and require a non-regression before promotion."
+      ]
+    },
+    {
+      "id": "latency-cost-monitoring",
+      "priority": 50,
+      "severity": "sev3",
+      "triggers": ["latency", "cost"],
+      "title": "Watch latency and unit cost in production",
+      "foundryCapability": "Foundry Agent Monitoring Dashboard (Application Insights tracing)",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard",
+      "steps": [
+        "Send traces to Application Insights and use the Agent Monitoring Dashboard for real latency and token/cost trends.",
+        "Set alerts on the latency and cost-per-call envelopes agreed with the business.",
+        "Replace this harness's display-only samples with those measured values before gating on them."
+      ]
+    }
+  ],
+  "standingPractices": [
+    {
+      "id": "continuous-evaluation",
+      "title": "Run continuous evaluation on production traffic",
+      "foundryCapability": "Foundry continuous evaluation (recurring evaluation configs)",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard#set-up-continuous-evaluation",
+      "why": "Detects drift that appears after deployment, on a sample of real traffic, instead of waiting for the next release cycle."
+    },
+    {
+      "id": "agent-monitoring-dashboard",
+      "title": "Monitor agents in the Foundry portal",
+      "foundryCapability": "Foundry Agent Monitoring Dashboard",
+      "docsUrl": "https://learn.microsoft.com/azure/foundry/observability/how-to/how-to-monitor-agents-dashboard",
+      "why": "Gives the single production view where an evaluation-score regression, a latency spike, and a cost spike can be correlated."
+    },
+    {
+      "id": "ci-gate",
+      "title": "Keep the drift gate in CI on every pull request",
+      "foundryCapability": "This repository — npm run test:drift in GitHub Actions",
+      "docsUrl": "https://learn.microsoft.com/azure/ai-foundry/concepts/observability#the-three-stages-of-genaiops-evaluation",
+      "why": "The cheapest place to catch a prompt or model change is before merge; the deterministic checks here run in seconds with no model call."
+    }
+  ]
+}

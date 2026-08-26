@@ -7,15 +7,28 @@
     "test": "npx playwright test",
     "test:ui": "npx playwright test --ui",
     "test:headed": "npx playwright test --headed",
+    "test:smoke": "npx playwright test --grep @smoke",
+    "test:a11y": "npx playwright test --grep @a11y",
+    "test:update-snapshots": "npx playwright test --grep @visual --update-snapshots",
     "test:cloud": "npx playwright test -c playwright.service.config.ts --workers=20",
-    "test:cloud:headed": "npx playwright test -c playwright.service.config.ts --workers=20 --headed",
+    "test:cloud:windows": "npx cross-env PLAYWRIGHT_SERVICE_OS=windows playwright test -c playwright.service.config.ts --workers=20",
     "report": "npx playwright show-report",
-    "serve": "npx serve app -l 3000"
+    "agents:init": "npx playwright init-agents --loop=vscode",
+    "mcp": "npx playwright mcp",
+    "serve": "npx serve app -l 3000",
+    "test:drift": "npx playwright test -c playwright.drift.config.ts",
+    "test:drift:ui": "npx playwright test -c playwright.drift.config.ts --ui",
+    "test:drift:dashboard": "npx cross-env APP_URL= playwright test tests/drift/dashboard.spec.ts --project=chromium",
+    "test:drift:live": "node scripts/drift-live-check.mjs",
+    "drift:capture": "node scripts/drift-capture.mjs",
+    "drift:update-baseline": "node scripts/drift-update-baseline.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.52.0",
-    "@azure/playwright": "^1.1.2",
     "@azure/identity": "^4.6.0",
+    "@azure/playwright": "^1.1.6",
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^22.20.1",
+    "cross-env": "^7.0.3",
     "dotenv": "^16.4.7",
     "serve": "^14.2.4"
   }

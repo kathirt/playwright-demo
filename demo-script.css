@@ -1,0 +1,59 @@
+/* Screen-reading overrides for the print-oriented md-to-pdf defaults. */
+body {
+	font-size: 1rem;
+	max-width: 62rem;
+	margin: 0 auto;
+	padding: 2.5rem 1.5rem 6rem;
+}
+
+h1 {
+	border-bottom: 2px solid #0078d4;
+	padding-bottom: 0.3em;
+}
+
+h2 {
+	margin-top: 2.2em;
+	color: #0b4a7d;
+}
+
+code,
+pre {
+	font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+pre {
+	background: #f6f8fa;
+	border: 1px solid #d8dee4;
+	border-radius: 6px;
+	padding: 1rem;
+	overflow-x: auto;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+th,
+td {
+	border: 1px solid #d8dee4;
+	padding: 0.5rem 0.75rem;
+	text-align: left;
+}
+
+th {
+	background: #f6f8fa;
+}
+
+blockquote {
+	border-left: 4px solid #ffb900;
+	background: #fffaf0;
+	margin: 1.2em 0;
+	padding: 0.6em 1em;
+}
+
+hr {
+	border: 0;
+	border-top: 1px solid #d8dee4;
+	margin: 2.5em 0;
+}

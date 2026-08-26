@@ -130,6 +130,17 @@ export class TodoPage {
 
   /** Clear localStorage to reset app state */
   async clearStorage() {
-    await this.page.evaluate(() => localStorage.clear());
+    await this.page.localStorage.clear();
+  }
+
+  /**
+   * Navigate to a clean app with no persisted todos.
+   * Uses the WebStorage API so storage can be cleared before the first render.
+   */
+  async reset() {
+    await this.page.goto('/');
+    await this.page.localStorage.clear();
+    await this.page.reload();
+    await expect(this.title).toBeVisible();
   }
 }

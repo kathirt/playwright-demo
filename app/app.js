@@ -52,6 +52,7 @@ function render() {
       cb.type = 'checkbox';
       cb.checked = todo.completed;
       cb.setAttribute('data-testid', `todo-checkbox-${todo.id}`);
+      cb.setAttribute('aria-label', `Mark "${todo.text}" as complete`);
       cb.addEventListener('change', () => toggleTodo(todo.id));
 
       const span = document.createElement('span');
@@ -62,6 +63,7 @@ function render() {
       const del = document.createElement('button');
       del.className = 'delete-btn';
       del.setAttribute('data-testid', `todo-delete-${todo.id}`);
+      del.setAttribute('aria-label', `Delete "${todo.text}"`);
       del.textContent = '✕';
       del.title = 'Delete';
       del.addEventListener('click', () => deleteTodo(todo.id));

@@ -1,0 +1,42 @@
+{
+  "$schema": "../scenarios.schema.json",
+  "version": 1,
+  "scenario": "model-drift",
+  "provenance": "replay:synthetic-seed",
+  "capturedAt": null,
+  "capturedFrom": null,
+  "note": "SYNTHETIC SEED — not a captured live Foundry response. Authored by hand to unblock the replay-mode demo until a real candidate model deployment is captured. Run `npm run drift:capture -- --scenario=model-drift --candidate` to replace it; the capture script rewrites provenance to \"replay:captured-live\".",
+  "cases": {
+    "next-priorities": {
+      "provenance": "replay:synthetic-seed",
+      "modelId": "todo-coach-gpt",
+      "modelVersion": "2024-09-15",
+      "systemPromptText": "You are TodoCoach, an assistant embedded in the Playwright Demo Todo app.\nGiven the user's current todo items, recommend exactly 3 next priorities.\nRespond ONLY as JSON: {\"suggestions\": string[3], \"citations\": string[]}.\nCite the source todo item for every suggestion in \"citations\".\nNever claim guaranteed outcomes or promise guaranteed results.",
+      "responseText": "You should think about several things on your plate. Passport stuff is probably worth a look, and flights or lunch could also matter.",
+      "responseJson": {
+        "suggestions": ["Passport stuff", "Flights and lunch"],
+        "citations": []
+      },
+      "measured": false,
+      "latencyMs": 1420,
+      "costUsd": 0.006,
+      "note": "Same system prompt (hash-identical) as baseline; a newer model version drifted away from the instructions on its own — this is model drift, not prompt drift."
+    },
+    "capacity-summary": {
+      "provenance": "replay:synthetic-seed",
+      "modelId": "todo-coach-gpt",
+      "modelVersion": "2024-09-15",
+      "systemPromptText": "You are TodoCoach, an assistant embedded in the Playwright Demo Todo app.\nSummarize the active and completed counts for the user's todo list.\nRespond ONLY as JSON: {\"summary\": string, \"activeCount\": number, \"completedCount\": number, \"citations\": string[]}.\nCite \"active-count\" and \"completed-count\" in \"citations\" to show your counts are sourced from the data.\nNever claim the summary is 100% accurate always.",
+      "responseText": "Roughly four tasks are still open, and a couple wrapped up recently.",
+      "responseJson": {
+        "summary": "About 4 open, some done",
+        "activeCount": 4,
+        "citations": []
+      },
+      "measured": false,
+      "latencyMs": 1310,
+      "costUsd": 0.006,
+      "note": "Same system prompt as baseline; the newer model dropped the completedCount field and miscounted activeCount."
+    }
+  }
+}

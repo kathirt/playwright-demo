@@ -1,18 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { TodoPage } from './fixtures';
 
-test.describe('Todo CRUD Operations', () => {
+test.describe('Todo CRUD Operations', { tag: ['@crud'] }, () => {
   let todoPage: TodoPage;
 
   test.beforeEach(async ({ page }) => {
     todoPage = new TodoPage(page);
-    await todoPage.goto();
-    await todoPage.clearStorage();
-    await todoPage.page.reload();
-    await todoPage.goto();
+    await todoPage.reset();
   });
 
-  test('should display app title', async () => {
+  test('should display app title', { tag: '@smoke' }, async () => {
     await expect(todoPage.title).toContainText('Todo App');
   });
 
@@ -21,7 +18,7 @@ test.describe('Todo CRUD Operations', () => {
     await todoPage.expectTodoCount(0);
   });
 
-  test('should add a new todo', async () => {
+  test('should add a new todo', { tag: '@smoke' }, async () => {
     await todoPage.addTodo('Buy groceries');
 
     const ids = await todoPage.getVisibleTodoIds();
@@ -50,7 +47,7 @@ test.describe('Todo CRUD Operations', () => {
     await todoPage.expectTodoCount(0);
   });
 
-  test('should mark todo as completed', async () => {
+  test('should mark todo as completed', { tag: '@smoke' }, async () => {
     await todoPage.addTodo('Complete this task');
 
     const ids = await todoPage.getVisibleTodoIds();
@@ -71,7 +68,7 @@ test.describe('Todo CRUD Operations', () => {
     await todoPage.expectTodoCount(1);
   });
 
-  test('should delete a todo', async () => {
+  test('should delete a todo', { tag: '@smoke' }, async () => {
     await todoPage.addMultipleTodos('Keep', 'Delete me');
 
     const ids = await todoPage.getVisibleTodoIds();

@@ -1,0 +1,789 @@
+<!DOCTYPE html><html><head><title>Azure App Testing &amp; Playwright — Demo Script</title><meta charset="utf-8"><style>/* Screen-reading overrides for the print-oriented md-to-pdf defaults. */
+body {
+	font-size: 1rem;
+	max-width: 62rem;
+	margin: 0 auto;
+	padding: 2.5rem 1.5rem 6rem;
+}
+
+h1 {
+	border-bottom: 2px solid #0078d4;
+	padding-bottom: 0.3em;
+}
+
+h2 {
+	margin-top: 2.2em;
+	color: #0b4a7d;
+}
+
+code,
+pre {
+	font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+pre {
+	background: #f6f8fa;
+	border: 1px solid #d8dee4;
+	border-radius: 6px;
+	padding: 1rem;
+	overflow-x: auto;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+th,
+td {
+	border: 1px solid #d8dee4;
+	padding: 0.5rem 0.75rem;
+	text-align: left;
+}
+
+th {
+	background: #f6f8fa;
+}
+
+blockquote {
+	border-left: 4px solid #ffb900;
+	background: #fffaf0;
+	margin: 1.2em 0;
+	padding: 0.6em 1em;
+}
+
+hr {
+	border: 0;
+	border-top: 1px solid #d8dee4;
+	margin: 2.5em 0;
+}
+/*# sourceURL=demo-script.css*/</style><style>pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub
+  Description: Light theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-light
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #24292e;
+  background: #ffffff
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #d73a49
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #6f42c1
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #005cc5
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #032f62
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #e36209
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #6a737d
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #22863a
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #24292e
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #005cc5;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #735c0f
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #24292e;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #24292e;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #22863a;
+  background-color: #f0fff4
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #b31d28;
+  background-color: #ffeef0
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}/*# sourceURL=C:\Users\kathanga\AppData\Roaming\npm\node_modules\md-to-pdf\node_modules\highlight.js\styles\github.css*/</style></head>
+	<body class="">
+		<h1 id="azure-app-testing--playwright-demo-script">Azure App Testing &amp; Playwright Demo Script</h1>
+<h2 id="customer-demo--step-by-step-guide">Customer Demo — Step-by-Step Guide</h2>
+<hr>
+<h2 id="pre-demo-setup-checklist">Pre-Demo Setup Checklist</h2>
+<p>Before the demo, ensure the following are ready:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Command / Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Node.js 20+ installed (22 LTS recommended)</td>
+<td><code>node --version</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Azure CLI installed &amp; logged in</td>
+<td><code>az login</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Project dependencies installed</td>
+<td><code>npm install</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Playwright browsers installed</td>
+<td><code>npx playwright install --with-deps</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Todo app deployed to Azure SWA</td>
+<td><code>azd up</code> (or SWA CLI)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Playwright Workspace created</td>
+<td><code>azd up</code> provisions it, or Azure Portal → "Playwright Workspaces"</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Reporting enabled on the workspace</td>
+<td>Workspace → <strong>Storage configuration</strong> → point at the demo storage account</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>.env</code> configured</td>
+<td><code>PLAYWRIGHT_SERVICE_URL=wss://...</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong><code>APP_URL</code> cleared in <code>.env</code></strong></td>
+<td>Leave empty so Part 1 runs against localhost</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Common gotcha:</strong> if <code>APP_URL</code> is set in <code>.env</code>, every local run silently targets
+that URL instead of the local dev server. Clear it before the local half of the demo.</p>
+</blockquote>
+<p><strong>Versions used in this demo:</strong> Playwright <strong>1.62</strong>, <code>@azure/playwright</code> <strong>1.1.6</strong>.</p>
+<hr>
+<h1 id="part-1-local-testing-demo">PART 1: LOCAL TESTING DEMO</h1>
+<hr>
+<h2 id="step-1--show-the-todo-application">Step 1 — Show the Todo Application</h2>
+<p><strong>Talking point:</strong> "Let me first show you the application we'll be testing — a simple Todo app built with vanilla HTML/CSS/JS."</p>
+<p><strong>Action:</strong> Serve it locally.</p>
+<pre><code class="hljs bash">npm run serve
+<span class="hljs-comment"># Open http://localhost:3000</span>
+</code></pre>
+<p><strong>Demo:</strong> Add a few todos, mark one complete, use the filters, delete one. Show that data persists on page reload.</p>
+<p><strong>Key points to mention:</strong></p>
+<ul>
+<li>The app uses <code>data-testid</code> attributes on all interactive elements — a Playwright best practice for resilient selectors</li>
+<li>Every control also has a proper <code>aria-label</code>, which we'll exercise in the accessibility tests</li>
+<li>Data is stored in localStorage for persistence</li>
+<li>The app is deployed on Azure Static Web Apps (Free tier)</li>
+</ul>
+<hr>
+<h2 id="step-2--show-the-test-architecture">Step 2 — Show the Test Architecture</h2>
+<p><strong>Talking point:</strong> "Now let's look at how the tests are structured. We use the Page Object Model pattern for maintainability."</p>
+<p><strong>Action:</strong> Open <code>tests/fixtures.ts</code> in VS Code.</p>
+<p><strong>Key points to mention:</strong></p>
+<ul>
+<li><code>TodoPage</code> class encapsulates all selectors and actions</li>
+<li>Uses <code>getByTestId()</code> — Playwright's recommended selector strategy</li>
+<li>Reusable methods: <code>addTodo()</code>, <code>toggleTodo()</code>, <code>deleteTodo()</code>, <code>filterByActive()</code></li>
+<li>Assertion helpers: <code>expectTodoCount()</code>, <code>expectTodoCompleted()</code></li>
+</ul>
+<p><strong>Highlight the <code>reset()</code> helper</strong> — it uses Playwright 1.61's WebStorage API:</p>
+<pre><code class="hljs typescript"><span class="hljs-keyword">async</span> <span class="hljs-title function_">reset</span>(<span class="hljs-params"></span>) {
+    <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">page</span>.<span class="hljs-title function_">goto</span>(<span class="hljs-string">'/'</span>);
+    <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">page</span>.<span class="hljs-property">localStorage</span>.<span class="hljs-title function_">clear</span>();   <span class="hljs-comment">// no more page.evaluate()</span>
+    <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">page</span>.<span class="hljs-title function_">reload</span>();
+    <span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">title</span>).<span class="hljs-title function_">toBeVisible</span>();
+}
+</code></pre>
+<p><strong>Then open</strong> <code>tests/todo-crud.spec.ts</code> and show how clean the tests are:</p>
+<pre><code class="hljs typescript"><span class="hljs-title function_">test</span>(<span class="hljs-string">'should add a new todo'</span>, { <span class="hljs-attr">tag</span>: <span class="hljs-string">'@smoke'</span> }, <span class="hljs-title function_">async</span> () =&gt; {
+    <span class="hljs-keyword">await</span> todoPage.<span class="hljs-title function_">addTodo</span>(<span class="hljs-string">'Buy groceries'</span>);
+    <span class="hljs-keyword">const</span> ids = <span class="hljs-keyword">await</span> todoPage.<span class="hljs-title function_">getVisibleTodoIds</span>();
+    <span class="hljs-title function_">expect</span>(ids).<span class="hljs-title function_">toHaveLength</span>(<span class="hljs-number">1</span>);
+    <span class="hljs-keyword">await</span> todoPage.<span class="hljs-title function_">expectTodoText</span>(ids[<span class="hljs-number">0</span>], <span class="hljs-string">'Buy groceries'</span>);
+});
+</code></pre>
+<p><strong>Point out the tags</strong> — <code>@smoke</code>, <code>@crud</code>, <code>@filter</code>, <code>@persistence</code>, <code>@visual</code>, <code>@a11y</code>. We'll use them in Step 5.</p>
+<hr>
+<h2 id="step-3--run-tests-in-ui-mode-interactive">Step 3 — Run Tests in UI Mode (Interactive)</h2>
+<p><strong>Talking point:</strong> "Let me show you Playwright's interactive UI mode — great for debugging and exploring tests visually."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs bash">npm run <span class="hljs-built_in">test</span>:ui
+</code></pre>
+<p><strong>Demo in the UI:</strong></p>
+<ol>
+<li>Click a test to run it, then click an individual <strong>action step</strong> in the timeline</li>
+<li>Use the <strong>Before / Action / After</strong> tabs to see the page state around each step
+<em>(the initial "Before" is <code>about:blank</code> — that's expected, not a bug)</em></li>
+<li>Show the <strong>Locator</strong> tab — it highlights which element each selector targets</li>
+<li>Run all tests and show the green pass indicators</li>
+</ol>
+<p><strong>Exit UI mode</strong> when done.</p>
+<hr>
+<h2 id="step-4--watch-a-test-execute-live">Step 4 — Watch a Test Execute Live</h2>
+<p><strong>Talking point:</strong> "For a walkthrough, it's often clearer to just watch the browser drive itself."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs powershell"><span class="hljs-variable">$env:SLOW_MO</span>=<span class="hljs-number">500</span>
+npx playwright test tests/todo<span class="hljs-literal">-crud</span>.spec.ts <span class="hljs-literal">--headed</span> <span class="hljs-literal">--project</span>=chromium
+</code></pre>
+<p><strong>Key points:</strong></p>
+<ul>
+<li><code>SLOW_MO</code> is wired into <code>launchOptions</code> in the config, so it costs nothing when unset</li>
+<li>A real Chrome window opens and every action is paced at 500 ms</li>
+</ul>
+<hr>
+<h2 id="step-5--run-tests-headless--selective-runs">Step 5 — Run Tests Headless + Selective Runs</h2>
+<p><strong>Talking point:</strong> "In CI/CD you'd run headless. And with tags, you can slice the suite for fast feedback."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs bash"><span class="hljs-comment"># Full suite, all 5 browser projects</span>
+npx playwright <span class="hljs-built_in">test</span> --ignore-snapshots
+
+<span class="hljs-comment"># Just the smoke tests</span>
+npm run <span class="hljs-built_in">test</span>:smoke
+
+<span class="hljs-comment"># Just accessibility</span>
+npm run <span class="hljs-built_in">test</span>:a11y
+</code></pre>
+<p><strong>While tests run, point out:</strong></p>
+<ul>
+<li>5 browser projects: Chromium, Firefox, WebKit, Mobile Chrome, Mobile Safari</li>
+<li><strong>32 tests</strong> per browser project</li>
+<li><code>retryStrategy: 'isolated'</code> — retries are deferred to the end and run in a single worker, so a flaky test is re-run without interference from parallel neighbours</li>
+<li>Note the wall-clock duration; we'll compare it in Part 2</li>
+</ul>
+<hr>
+<h2 id="step-6--show-the-html-report">Step 6 — Show the HTML Report</h2>
+<p><strong>Talking point:</strong> "Playwright generates a rich HTML report after every run."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs bash">npm run report
+</code></pre>
+<p><strong>Demo in the report:</strong></p>
+<ol>
+<li>Summary page — pass/fail/flaky/skipped counts</li>
+<li>The <strong>Speedboard</strong> tab — tests sorted by duration, so you can see what's slowing the suite down</li>
+<li>Click into a test to open the <strong>trace viewer</strong> — timeline, DOM snapshots, network, console</li>
+<li>Show a screenshot-on-failure example, if any</li>
+<li>Show the visual regression results — baseline vs. actual</li>
+</ol>
+<hr>
+<h2 id="step-7--visual-regression--accessibility">Step 7 — Visual Regression &amp; Accessibility</h2>
+<p><strong>Action:</strong> Open <code>tests/visual-regression.spec.ts</code>.</p>
+<pre><code class="hljs typescript"><span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(page).<span class="hljs-title function_">toHaveScreenshot</span>(<span class="hljs-string">'todo-with-items.webp'</span>, {
+    <span class="hljs-attr">fullPage</span>: <span class="hljs-literal">true</span>,
+    <span class="hljs-attr">maxDiffPixelRatio</span>: <span class="hljs-number">0.01</span>,
+});
+</code></pre>
+<p><strong>Talking point:</strong> "Pixel-level comparison with configurable thresholds. Playwright 1.62 added <strong>WebP</strong> golden files — roughly half the size of PNG, which matters when baselines live in git."</p>
+<p><strong>Then open</strong> <code>tests/accessibility.spec.ts</code>:</p>
+<pre><code class="hljs typescript"><span class="hljs-keyword">await</span> <span class="hljs-title function_">expect</span>(page).<span class="hljs-title function_">toMatchAriaSnapshot</span>(<span class="hljs-string">`
+  - navigation "Todo filters":
+    - button "All"
+    - button "Active"
+    - button "Completed"
+  - list "Todo list":
+    - listitem: No todos yet — add one above!
+`</span>);
+</code></pre>
+<p><strong>Talking point:</strong> "<code>page.accessibility</code> was removed in Playwright 1.57. ARIA snapshots are the supported replacement — they assert the accessibility tree as a readable YAML shape, plus <code>toHaveRole</code>, <code>toHaveAccessibleName</code>, and friends."</p>
+<p><strong>Demo the failure mode:</strong> delete an <code>aria-label</code> from <code>app/index.html</code>, re-run <code>npm run test:a11y</code>, and show the readable diff.</p>
+<hr>
+<h2 id="step-8--run-the-same-tests-against-azure">Step 8 — Run the Same Tests Against Azure</h2>
+<p><strong>Talking point:</strong> "The same tests work against any environment — just point them at a different URL."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs powershell"><span class="hljs-variable">$env:APP_URL</span> = <span class="hljs-string">"https://&lt;your-swa&gt;.azurestaticapps.net"</span>
+npx playwright test <span class="hljs-literal">--project</span>=chromium <span class="hljs-literal">--ignore-snapshots</span>
+</code></pre>
+<p><strong>Key points:</strong></p>
+<ul>
+<li>Identical test code, different <code>APP_URL</code></li>
+<li>This validates the deployed app, not just localhost</li>
+<li>In CI/CD this runs automatically after every deployment</li>
+</ul>
+<hr>
+<h1 id="part-2-azure-app-testing--playwright-workspaces">PART 2: AZURE APP TESTING — PLAYWRIGHT WORKSPACES</h1>
+<hr>
+<h2 id="step-9--introduce-the-scaling-problem">Step 9 — Introduce the Scaling Problem</h2>
+<p><strong>Talking point:</strong> "Running 32 tests across 5 browsers on a single machine takes about 2 minutes. Real enterprise suites have thousands of tests. How do we scale?"</p>
+<p><strong>Show the math:</strong></p>
+<ul>
+<li>500 tests × 5 browsers = 2,500 test executions</li>
+<li>Single machine with 4 workers ≈ 30+ minutes</li>
+<li>With Playwright Workspaces: 20–100 workers = <strong>under 3 minutes</strong></li>
+</ul>
+<p><strong>Frame the product:</strong> "<strong>Azure App Testing</strong> is the umbrella. Underneath it sit <strong>Playwright Workspaces</strong> for functional/E2E testing and <strong>Azure Load Testing</strong> for performance. Microsoft Playwright Testing — the old preview — retired in March 2026; Playwright Workspaces is the GA replacement."</p>
+<hr>
+<h2 id="step-10--provision-everything-with-one-command">Step 10 — Provision Everything with One Command</h2>
+<p><strong>Talking point:</strong> "The whole demo environment is infrastructure as code — nothing was clicked together by hand."</p>
+<p><strong>Action:</strong> Open <code>infra/main.bicep</code>, then run:</p>
+<pre><code class="hljs bash">azd up
+</code></pre>
+<p><strong>Walk through what gets created:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Resource</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>static-web-app.bicep</code></td>
+<td>Azure Static Web App</td>
+<td>Hosts the Todo app</td>
+</tr>
+<tr>
+<td><code>playwright-workspace.bicep</code></td>
+<td>Playwright Workspace</td>
+<td>Cloud-hosted browsers</td>
+</tr>
+<tr>
+<td><code>storage.bicep</code></td>
+<td>Storage account + container</td>
+<td>Holds reports and traces</td>
+</tr>
+<tr>
+<td><code>log-analytics.bicep</code></td>
+<td>Log Analytics workspace</td>
+<td>Diagnostics</td>
+</tr>
+</tbody></table>
+<p><strong>Two details worth calling out in <code>playwright-workspace.bicep</code>:</strong></p>
+<pre><code class="hljs bicep">properties: {
+  regionalAffinity: 'Enabled'   // keep browser sessions near the workspace
+  localAuth: 'Disabled'         // access tokens off — Entra ID only
+}
+</code></pre>
+<p><strong>And in <code>storage.bicep</code></strong> — the CORS rule that lets Trace Viewer read traces straight from blob storage in the customer's browser:</p>
+<pre><code class="hljs bicep">allowedOrigins: ['https://trace.playwright.dev']
+allowedMethods: ['GET', 'OPTIONS']
+</code></pre>
+<p><strong>Talking point:</strong> "Reporting is bring-your-own-storage. Your test artifacts stay in your subscription, under your RBAC — Microsoft never holds them."</p>
+<hr>
+<h2 id="step-11--tour-the-workspace-in-the-portal">Step 11 — Tour the Workspace in the Portal</h2>
+<p><strong>Action:</strong> Open the Azure Portal and navigate to the Playwright Workspace.</p>
+<p><strong>Show:</strong></p>
+<ol>
+<li><strong>Overview</strong> — region, provisioning state</li>
+<li><strong>Get started</strong> — the browser endpoint URL (<code>wss://&lt;region&gt;.api.playwright.microsoft.com/...</code>)</li>
+<li><strong>Storage configuration</strong> — where reporting is enabled and pointed at the storage account</li>
+<li><strong>Access control (IAM)</strong> — the Contributor/Owner assignment the test identity needs</li>
+<li><strong>Test runs</strong> — currently empty; we'll fill it in Step 13</li>
+</ol>
+<p><strong>Talking point:</strong> "Your test code runs locally or in CI. Only the browser automation traffic goes to Azure over a WebSocket. Nothing about your source or your network has to change."</p>
+<hr>
+<h2 id="step-12--show-the-service-configuration">Step 12 — Show the Service Configuration</h2>
+<p><strong>Action:</strong> Open <code>playwright.service.config.ts</code> in VS Code.</p>
+<pre><code class="hljs typescript"><span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-title function_">defineConfig</span>(
+  baseConfig,
+  <span class="hljs-title function_">createAzurePlaywrightConfig</span>(baseConfig, {
+    <span class="hljs-attr">exposeNetwork</span>: <span class="hljs-string">'&lt;loopback&gt;'</span>,
+    <span class="hljs-attr">connectTimeout</span>: <span class="hljs-number">3</span> * <span class="hljs-number">60</span> * <span class="hljs-number">1000</span>,
+    <span class="hljs-attr">os</span>: serviceOs,                              <span class="hljs-comment">// LINUX or WINDOWS</span>
+    <span class="hljs-attr">serviceAuthType</span>: <span class="hljs-title class_">ServiceAuth</span>.<span class="hljs-property">ENTRA_ID</span>,
+    runName,                                    <span class="hljs-comment">// labels the run in the portal</span>
+    <span class="hljs-attr">credential</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">DefaultAzureCredential</span>(),
+  }),
+  {
+    <span class="hljs-attr">reporter</span>: [
+      [<span class="hljs-string">'html'</span>, { <span class="hljs-attr">open</span>: <span class="hljs-string">'never'</span> }],              <span class="hljs-comment">// must be first</span>
+      [<span class="hljs-string">'list'</span>],
+      [<span class="hljs-string">'@azure/playwright/reporter'</span>],           <span class="hljs-comment">// uploads to your storage</span>
+    ],
+  },
+);
+</code></pre>
+<p><strong>Key points to explain:</strong></p>
+<ul>
+<li><code>createAzurePlaywrightConfig()</code> — the current API; it replaced the older <code>getServiceConfig()</code></li>
+<li><code>exposeNetwork: '&lt;loopback&gt;'</code> — cloud browsers can reach <em>your</em> localhost app, so you can test before you deploy</li>
+<li><code>serviceAuthType: ServiceAuth.ENTRA_ID</code> — access tokens behave like long-lived passwords and are disabled by default; Entra ID is also the only auth type that supports portal reporting</li>
+<li><code>runName</code> — auto-derived from the CI run, or timestamped locally, so runs are easy to tell apart</li>
+<li><code>@azure/playwright/reporter</code> — requires Playwright 1.57+ and the HTML reporter listed first</li>
+<li><strong>No test code changes</strong> — same specs, different config file</li>
+</ul>
+<hr>
+<h2 id="step-13--run-tests-on-cloud-browsers">Step 13 — Run Tests on Cloud Browsers</h2>
+<p><strong>Talking point:</strong> "Same 32 tests, now on cloud-hosted browsers with 20 parallel workers."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs bash">npm run <span class="hljs-built_in">test</span>:cloud
+</code></pre>
+<p>Which runs:</p>
+<pre><code class="hljs bash">npx playwright <span class="hljs-built_in">test</span> -c playwright.service.config.ts --workers=20
+</code></pre>
+<p><strong>While tests run, point out:</strong></p>
+<ul>
+<li>20 workers connecting to fresh cloud browsers over WebSocket</li>
+<li>Your machine is only orchestrating — CPU stays idle</li>
+<li>Compare the wall-clock time against Step 5</li>
+</ul>
+<hr>
+<h2 id="step-14--show-results-in-the-azure-portal-⭐">Step 14 — Show Results in the Azure Portal ⭐</h2>
+<p><strong>Talking point:</strong> "This is the part that's new in 2026 — results land in the portal, not just in a local folder."</p>
+<p><strong>Action:</strong> Azure Portal → Playwright Workspace → <strong>Test runs</strong>.</p>
+<p><strong>Demo:</strong></p>
+<ol>
+<li>Find the run by the <code>runName</code> from Step 13</li>
+<li>Open it — pass/fail counts, duration, worker count</li>
+<li>Click through to the uploaded <strong>HTML report</strong></li>
+<li>Open a trace → it launches <strong>Trace Viewer</strong> reading directly from your storage account</li>
+</ol>
+<p><strong>Talking point:</strong> "A developer gets a failing CI run and a link. They click it and land in a full time-travel trace — DOM snapshots, network, console — without cloning the repo or reproducing anything locally."</p>
+<hr>
+<h2 id="step-15--cross-os-cloud-browsers">Step 15 — Cross-OS Cloud Browsers</h2>
+<p><strong>Talking point:</strong> "Customers frequently ask about Windows-specific rendering. One environment variable."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs bash">npm run <span class="hljs-built_in">test</span>:cloud:windows
+</code></pre>
+<p><strong>Key points:</strong></p>
+<ul>
+<li>Same suite, <code>ServiceOS.WINDOWS</code> instead of <code>ServiceOS.LINUX</code></li>
+<li>No Windows VMs to build, patch, or pay for while idle</li>
+<li>Linux is the cheaper default; use Windows where it actually matters</li>
+</ul>
+<hr>
+<h2 id="step-16--show-the-cicd-pipeline">Step 16 — Show the CI/CD Pipeline</h2>
+<p><strong>Action:</strong> Open <code>.github/workflows/playwright.yml</code>.</p>
+<p><strong>Walk through the jobs:</strong></p>
+<ol>
+<li><strong>Deploy</strong> — pushes the Todo app to Azure Static Web Apps</li>
+<li><strong>Test (Cloud)</strong> — matrix over <code>linux</code> and <code>windows</code>, 20 workers each</li>
+<li><strong>Test (Local)</strong> — fallback job running Chromium-only without Azure</li>
+</ol>
+<p><strong>Key points:</strong></p>
+<ul>
+<li>OIDC federation via <code>azure/login@v2</code> — no secrets, no passwords, no token rotation</li>
+<li><strong>No <code>playwright install</code> step in the cloud job</strong> — the browsers live in Azure, so that ~60 s per run disappears</li>
+<li><code>PLAYWRIGHT_SERVICE_RUN_NAME</code> ties the portal run back to the GitHub run ID</li>
+<li>Reports uploaded both to Azure and as GitHub artifacts</li>
+</ul>
+<p><strong>Talking point:</strong> "Every pull request gets the full cross-browser, cross-OS suite in about a minute, and failures link straight to a trace."</p>
+<hr>
+<h1 id="part-3-ai-assisted-test-authoring">PART 3: AI-ASSISTED TEST AUTHORING</h1>
+<hr>
+<h2 id="step-17--playwright-test-agents">Step 17 — Playwright Test Agents</h2>
+<p><strong>Talking point:</strong> "Writing and maintaining tests is the real cost. Playwright now ships agents for that."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs bash">npm run agents:init      <span class="hljs-comment"># npx playwright init-agents --loop=vscode</span>
+</code></pre>
+<p><strong>Explain the three agents:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>🎭 <strong>planner</strong></td>
+<td>Explores the running app from a seed test and writes a Markdown test plan to <code>specs/</code></td>
+</tr>
+<tr>
+<td>🎭 <strong>generator</strong></td>
+<td>Turns that plan into real specs in <code>tests/</code>, verifying every locator against the live page</td>
+</tr>
+<tr>
+<td>🎭 <strong>healer</strong></td>
+<td>Runs the suite, replays failures, inspects the current UI, and patches broken locators until green</td>
+</tr>
+</tbody></table>
+<p><strong>Demo the healer (the money shot):</strong></p>
+<ol>
+<li>Rename a <code>data-testid</code> in <code>app/index.html</code> so tests break</li>
+<li>Run the suite — show the failure</li>
+<li>Invoke the healer agent — it inspects the live DOM, updates the locator, re-runs, goes green</li>
+</ol>
+<p><strong>Talking point:</strong> "Note the healer <em>doesn't</em> paper over real bugs. If the functionality is genuinely broken rather than just relocated, it reports that instead of forcing a pass."</p>
+<hr>
+<h2 id="step-18--playwright-mcp-server">Step 18 — Playwright MCP Server</h2>
+<p><strong>Talking point:</strong> "And for exploratory work, the MCP server lets an AI agent drive a real browser."</p>
+<p><strong>Action:</strong></p>
+<pre><code class="hljs bash">npm run mcp              <span class="hljs-comment"># npx playwright mcp</span>
+</code></pre>
+<p><strong>Key points:</strong></p>
+<ul>
+<li>Bundled into Playwright as of 1.62 — no separate install</li>
+<li><strong>Snapshot-based, not screenshot-based</strong>: it reads the accessibility tree, so a page costs ~200–400 tokens instead of thousands</li>
+<li>40+ tools: navigation, forms, network interception, storage state, tracing, locator generation</li>
+<li>One-line VS Code setup:</li>
+</ul>
+<pre><code class="hljs json"><span class="hljs-punctuation">{</span> <span class="hljs-attr">"mcpServers"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">"playwright"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">"command"</span><span class="hljs-punctuation">:</span> <span class="hljs-string">"npx"</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">"args"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">"@playwright/mcp@latest"</span><span class="hljs-punctuation">]</span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span>
+</code></pre>
+<p><strong>Talking point:</strong> "This is how Copilot in VS Code can actually open your app, click through a flow, and write the test it just performed."</p>
+<hr>
+<h1 id="key-takeaways-closing-slide">KEY TAKEAWAYS (Closing Slide)</h1>
+<hr>
+<h2 id="architecture-summary">Architecture Summary</h2>
+<pre><code>┌─────────────────────┐     WebSocket      ┌──────────────────────────┐
+│   Your Machine /    │ ──────────────────▶ │  Playwright Workspaces   │
+│   CI/CD Agent       │                     │  (Azure App Testing)     │
+│                     │                     │                          │
+│  - Test code        │                     │  - Cloud browsers        │
+│  - Playwright 1.62  │                     │  - Chromium / Firefox /  │
+│  - @azure/playwright│                     │    WebKit                │
+│  - Assertions       │                     │  - Linux + Windows       │
+└─────────────────────┘                     │  - up to 100 workers     │
+         │      │                           └──────────────────────────┘
+         │      │                                        │
+         │      │  reporter uploads                      │
+         │      ▼                                        │
+         │  ┌────────────────────┐                       │
+         │  │  Your Storage      │◀──── Azure portal ────┘
+         │  │  Account           │      "Test runs" +
+         │  │  (reports+traces)  │      Trace Viewer
+         │  └────────────────────┘
+         │
+         │              Tests against
+         ▼
+   ┌────────────────────┐
+   │  Azure Static      │
+   │  Web Apps          │
+   │  (Todo App)        │
+   └────────────────────┘
+</code></pre>
+<h2 id="value-proposition">Value Proposition</h2>
+<table>
+<thead>
+<tr>
+<th>Benefit</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Speed</strong></td>
+<td>20–100 parallel workers — minutes instead of hours</td>
+</tr>
+<tr>
+<td><strong>No infrastructure</strong></td>
+<td>Fully managed cloud browsers, no Selenium grid to patch</td>
+</tr>
+<tr>
+<td><strong>Same code</strong></td>
+<td>Zero test code changes — just swap the config file</td>
+</tr>
+<tr>
+<td><strong>Cross-browser &amp; cross-OS</strong></td>
+<td>Chromium, Firefox, WebKit, mobile viewports, Linux + Windows</td>
+</tr>
+<tr>
+<td><strong>Results where you need them</strong></td>
+<td>Reports and traces in the Azure portal, one click to Trace Viewer</td>
+</tr>
+<tr>
+<td><strong>Your data stays yours</strong></td>
+<td>Reporting writes to <em>your</em> storage account under <em>your</em> RBAC</td>
+</tr>
+<tr>
+<td><strong>Secure by default</strong></td>
+<td>Microsoft Entra ID auth; access tokens disabled out of the box</td>
+</tr>
+<tr>
+<td><strong>Cost effective</strong></td>
+<td>Pay only for browser minutes consumed</td>
+</tr>
+<tr>
+<td><strong>CI/CD ready</strong></td>
+<td>GitHub Actions + Azure DevOps with OIDC federation</td>
+</tr>
+<tr>
+<td><strong>AI-assisted</strong></td>
+<td>Playwright test agents and MCP reduce authoring and maintenance cost</td>
+</tr>
+</tbody></table>
+<h2 id="service-limits-worth-knowing">Service Limits Worth Knowing</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Parallel workers per workspace</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Workspaces per region per subscription</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Minimum Playwright version</td>
+<td>1.50 (1.57+ for portal reporting)</td>
+</tr>
+<tr>
+<td>Supported runners</td>
+<td>Playwright Test runner, NUnit</td>
+</tr>
+<tr>
+<td>Hosted browser OS</td>
+<td>Linux and Windows</td>
+</tr>
+<tr>
+<td>Free trial</td>
+<td>30 days / 100 test minutes / 1 workspace</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>Confirm current pricing at <strong>aka.ms/pww/pricing</strong> before quoting figures.</p>
+</blockquote>
+<h2 id="next-steps-for-the-customer">Next Steps for the Customer</h2>
+<ol>
+<li>Create a Playwright Workspace (Azure Portal, or Bicep as shown in Step 10)</li>
+<li><code>npm install -D @azure/playwright @azure/identity</code></li>
+<li>Add <code>playwright.service.config.ts</code> — about 15 lines</li>
+<li>Enable Reporting and grant <code>Storage Blob Data Contributor</code> on a storage account</li>
+<li><code>npx playwright test -c playwright.service.config.ts --workers=20</code></li>
+<li>Wire into CI/CD with <code>azure/login@v2</code> and OIDC</li>
+</ol>
+<p><strong>Total setup time: ~15 minutes</strong></p>
+<h2 id="migration-note-for-existing-mpt-customers">Migration Note (for existing MPT customers)</h2>
+<table>
+<thead>
+<tr>
+<th>Old</th>
+<th>New</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Microsoft Playwright Testing (preview)</td>
+<td>Playwright Workspaces (GA) — MPT retired <strong>8 March 2026</strong></td>
+</tr>
+<tr>
+<td><code>@azure/microsoft-playwright-testing</code></td>
+<td><code>@azure/playwright</code></td>
+</tr>
+<tr>
+<td><code>getServiceConfig()</code></td>
+<td><code>createAzurePlaywrightConfig()</code></td>
+</tr>
+<tr>
+<td><code>aka.ms/mpt/portal</code></td>
+<td>Azure portal workspace blade</td>
+</tr>
+<tr>
+<td>Microsoft-managed results</td>
+<td>Your own storage account</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="useful-links">Useful Links</h2>
+<ul>
+<li>Azure App Testing docs: <a href="https://learn.microsoft.com/azure/app-testing/">https://learn.microsoft.com/azure/app-testing/</a></li>
+<li>Playwright Workspaces: <a href="https://learn.microsoft.com/azure/app-testing/playwright-workspaces/">https://learn.microsoft.com/azure/app-testing/playwright-workspaces/</a></li>
+<li>Playwright docs: <a href="https://playwright.dev">https://playwright.dev</a></li>
+<li>Playwright MCP: <a href="https://playwright.dev/mcp/introduction">https://playwright.dev/mcp/introduction</a></li>
+<li><code>@azure/playwright</code> npm package: <a href="https://www.npmjs.com/package/@azure/playwright">https://www.npmjs.com/package/@azure/playwright</a></li>
+<li>Azure samples: <a href="https://github.com/Azure/playwright-workspaces">https://github.com/Azure/playwright-workspaces</a></li>
+<li>This demo repo: <a href="https://github.com/kathirt/playwright-demo">https://github.com/kathirt/playwright-demo</a></li>
+</ul>
+<hr>
+<h2 id="appendix--command-cheat-sheet">Appendix — Command Cheat Sheet</h2>
+<pre><code class="hljs bash"><span class="hljs-comment"># Local</span>
+npm <span class="hljs-built_in">test</span>                          <span class="hljs-comment"># full suite, all browsers</span>
+npm run <span class="hljs-built_in">test</span>:ui                   <span class="hljs-comment"># interactive UI mode</span>
+npm run <span class="hljs-built_in">test</span>:smoke                <span class="hljs-comment"># @smoke tagged only</span>
+npm run <span class="hljs-built_in">test</span>:a11y                 <span class="hljs-comment"># accessibility only</span>
+npm run <span class="hljs-built_in">test</span>:update-snapshots     <span class="hljs-comment"># refresh visual baselines</span>
+npm run report                    <span class="hljs-comment"># open the HTML report</span>
+
+<span class="hljs-comment"># Watch it drive (PowerShell)</span>
+<span class="hljs-variable">$env</span>:SLOW_MO=500; npx playwright <span class="hljs-built_in">test</span> tests/todo-crud.spec.ts --headed --project=chromium
+
+<span class="hljs-comment"># Cloud</span>
+npm run <span class="hljs-built_in">test</span>:cloud                <span class="hljs-comment"># 20 workers, Linux browsers</span>
+npm run <span class="hljs-built_in">test</span>:cloud:windows        <span class="hljs-comment"># 20 workers, Windows browsers</span>
+
+<span class="hljs-comment"># AI-assisted</span>
+npm run agents:init               <span class="hljs-comment"># scaffold planner/generator/healer</span>
+npm run mcp                       <span class="hljs-comment"># start the Playwright MCP server</span>
+
+<span class="hljs-comment"># Infrastructure</span>
+azd up                            <span class="hljs-comment"># provision SWA + workspace + storage</span>
+</code></pre>
+<hr>
+<p><em>Demo script for Azure App Testing &amp; Playwright Workspaces</em>
+<em>Playwright 1.62 · @azure/playwright 1.1.6 · Updated August 2026</em></p>
+
+	
+
+</body></html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html><html><head><title>Model &amp; Prompt Drift Detection - Demo Script</title><meta charset="utf-8"><style>/* Screen-reading overrides for the print-oriented md-to-pdf defaults. */
+body {
+	font-size: 1rem;
+	max-width: 62rem;
+	margin: 0 auto;
+	padding: 2.5rem 1.5rem 6rem;
+}
+
+h1 {
+	border-bottom: 2px solid #0078d4;
+	padding-bottom: 0.3em;
+}
+
+h2 {
+	margin-top: 2.2em;
+	color: #0b4a7d;
+}
+
+code,
+pre {
+	font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+pre {
+	background: #f6f8fa;
+	border: 1px solid #d8dee4;
+	border-radius: 6px;
+	padding: 1rem;
+	overflow-x: auto;
+}
+
+table {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+th,
+td {
+	border: 1px solid #d8dee4;
+	padding: 0.5rem 0.75rem;
+	text-align: left;
+}
+
+th {
+	background: #f6f8fa;
+}
+
+blockquote {
+	border-left: 4px solid #ffb900;
+	background: #fffaf0;
+	margin: 1.2em 0;
+	padding: 0.6em 1em;
+}
+
+hr {
+	border: 0;
+	border-top: 1px solid #d8dee4;
+	margin: 2.5em 0;
+}
+/*# sourceURL=demo-script.css*/</style><style>pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub
+  Description: Light theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-light
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #24292e;
+  background: #ffffff
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #d73a49
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #6f42c1
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #005cc5
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #032f62
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #e36209
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #6a737d
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #22863a
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #24292e
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #005cc5;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #735c0f
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #24292e;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #24292e;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #22863a;
+  background-color: #f0fff4
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #b31d28;
+  background-color: #ffeef0
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}/*# sourceURL=C:\Users\kathanga\AppData\Roaming\npm\node_modules\md-to-pdf\node_modules\highlight.js\styles\github.css*/</style></head>
+	<body class="">
+		<h1 id="model--prompt-drift-detection--demo-script">Model &amp; Prompt Drift Detection — Demo Script</h1>
+<h2 id="speaker-guide--step-by-step">Speaker Guide — Step-by-Step</h2>
+<hr>
+<h2 id="framing-read-this-before-you-present">Framing (read this before you present)</h2>
+<p>This demo answers one question in three parts:</p>
+<blockquote>
+<p><strong>How do I detect prompt and model drift, determine its business impact, and address
+it using Microsoft Foundry?</strong></p>
+</blockquote>
+<ol>
+<li><strong>Detect</strong> — deterministic Playwright specs catch prompt and model regressions.</li>
+<li><strong>Quantify</strong> — each failure is priced into a modeled monthly exposure and a severity.</li>
+<li><strong>Address</strong> — each signal selects a specific Microsoft Foundry remediation play.</li>
+</ol>
+<p>This demo is a <strong>regression/drift-detection harness</strong>, not a claim that any specific
+AI model is "good" or "bad." Every metric shown is a deterministic, rule-based check
+(hash comparison, keyword scan, schema shape, lexical token overlap) — <strong>none of them
+are semantic quality judgments</strong>. Be explicit about this with the audience; it's the
+whole point of the demo: you can catch <em>prompt</em> regressions and <em>model</em> regressions
+with ordinary, explainable Playwright tests, without needing an "AI judges AI" setup.</p>
+<p>Be equally explicit about the money: the dollar figures are <strong>modeled estimates from
+authored assumptions</strong> in <code>app/drift/data/business-impact.json</code>, not measured telemetry.
+The <em>method</em> is the reusable part; the inputs are meant to be replaced with the
+customer's own numbers.</p>
+<hr>
+<h2 id="pre-demo-setup-checklist">Pre-Demo Setup Checklist</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Item</th>
+<th>Command / Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Dependencies installed</td>
+<td><code>npm install</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Playwright browsers installed</td>
+<td><code>npx playwright install --with-deps chromium</code> (Chromium is enough for this demo)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>APP_URL</code> cleared in <code>.env</code></td>
+<td>Leave empty — otherwise the dashboard tests hit the deployed SWA fallback instead of <code>drift.html</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Pre-flight both suites</strong></td>
+<td><code>npm run test:drift &amp;&amp; npm run test:drift:dashboard</code> → expect <strong>43 passed</strong> and <strong>12 passed</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Dashboard opens locally</td>
+<td><code>npm run serve</code>, then browse to <a href="http://localhost:3000/drift.html">http://localhost:3000/drift.html</a> (redirects to <code>/drift</code>) and confirm the baseline shows <strong>Overall: PASS</strong> and <strong>$0</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Most likely demo-day failure:</strong> <code>.env</code> in this repo currently sets <code>APP_URL</code> to the
+deployed Static Web App, which does <strong>not</strong> host <code>drift.html</code>. The <code>test:drift:dashboard</code>
+script already neutralizes this with <code>cross-env APP_URL=</code>, so <strong>always use the npm
+script</strong> — running <code>npx playwright test tests/drift/dashboard.spec.ts</code> directly will
+hit the deployed site and fail.</p>
+</blockquote>
+<p><strong>No Azure credentials or Foundry endpoint are required for this demo</strong> — everything
+below uses <strong>simulate</strong> and <strong>replay</strong> modes, which run entirely locally against
+versioned JSON fixtures.</p>
+<hr>
+<h2 id="step-1--run-the-pure-evaluation-specs">Step 1 — Run the pure evaluation specs</h2>
+<p><strong>Talking point:</strong> "First, let's look at the evaluation logic itself — no browser
+involved. These are just Node/Playwright test-runner specs that load JSON fixtures
+and call a plain evaluator function."</p>
+<pre><code class="hljs bash">npm run <span class="hljs-built_in">test</span>:drift
+</code></pre>
+<p><strong>Point out:</strong></p>
+<ul>
+<li>Runs on a dedicated config, <code>playwright.drift.config.ts</code> — one worker, no browser
+fixture, Linux-friendly.</li>
+<li>22 specs covering: baseline passes, model-drift is caught, prompt-drift is caught,
+and explicit threshold-boundary behavior.</li>
+<li>The main <code>playwright.config.ts</code> explicitly <code>testIgnore</code>s this directory, so these
+specs never re-run inside the 5-browser matrix.</li>
+</ul>
+<hr>
+<h2 id="step-2--explain-what-model-drift-vs-prompt-drift-actually-means-here">Step 2 — Explain what "model drift" vs "prompt drift" actually means here</h2>
+<p>Open <code>app/drift/data/cases.json</code> and <code>app/drift/data/scenarios.simulate.json</code> briefly.</p>
+<ul>
+<li><strong>Model drift</strong> = the system prompt is byte-identical (hash still matches →
+<code>promptIntegrity</code> still passes) but the <em>response</em> looks like it came from a
+different/degraded model version — it fails schema conformance, citation coverage,
+task adherence, and lexical similarity.</li>
+<li><strong>Prompt drift</strong> = the model is unchanged, but the system prompt text changed (a
+guardrail sentence was dropped) — this fails <code>promptIntegrity</code> (hash mismatch)
+and/or <code>prohibitedActionViolations</code>, while other content metrics may still look fine.</li>
+</ul>
+<p>This separation is the core value proposition: <strong>you can tell which one broke.</strong></p>
+<hr>
+<h2 id="step-3--open-the-live-dashboard">Step 3 — Open the live dashboard</h2>
+<pre><code class="hljs bash">npm run serve
+<span class="hljs-comment"># then browse to http://localhost:3000/drift.html</span>
+</code></pre>
+<p><strong>Demo:</strong></p>
+<ol>
+<li>Leave mode on <strong>simulate</strong>, scenario <strong>baseline</strong> → show every metric passing,
+provenance says <code>simulate:authored-deterministic</code>.</li>
+<li>Switch scenario to <strong>model drift</strong> → show <code>promptIntegrity</code> still ✅ passing, but
+schema/citation/task-adherence/similarity now ❌ failing.</li>
+<li>Switch scenario to <strong>prompt drift</strong> → show <code>promptIntegrity</code> now ❌ failing
+(hash mismatch), call out the disclosed prohibited-phrase leak if present.</li>
+<li>Switch mode to <strong>replay</strong> → point out the <strong>synthetic-seed</strong> provenance banner —
+be explicit that these are authored placeholder fixtures, not real captured model
+responses, and that the same UI/dashboard would show a real provenance once fixtures
+are captured from an actual Foundry endpoint.</li>
+<li>Switch mode to <strong>live</strong> → show that it does <strong>not</strong> silently try to call anything;
+it displays CLI-only instructions (<code>npm run test:drift:live</code>) and explains the
+required environment variables.</li>
+</ol>
+<p><strong>Point out the honesty banner</strong> at the top of the dashboard and the labeled metrics
+(e.g. "lexical similarity — not semantic") — call out that this is a deliberate design
+choice so nobody mistakes a keyword/hash check for an AI-graded quality score.</p>
+<hr>
+<h2 id="step-3b--question-2-what-does-this-cost-the-business">Step 3b — Question 2: what does this cost the business?</h2>
+<p>Scroll to <strong>"2 — What is the business impact?"</strong> and switch between scenarios.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Severity</th>
+<th>Exposure / month</th>
+<th>Annualized</th>
+<th>Requests at risk</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>baseline</td>
+<td>none</td>
+<td>$0</td>
+<td>$0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>model drift</td>
+<td>Sev2</td>
+<td>$18,600</td>
+<td>$223,200</td>
+<td>150,000 (62.5%)</td>
+</tr>
+<tr>
+<td>prompt drift</td>
+<td><strong>Sev1</strong></td>
+<td>$38,850</td>
+<td>$466,200</td>
+<td>240,000 (100%)</td>
+</tr>
+</tbody></table>
+<p><strong>Talk track:</strong></p>
+<ul>
+<li>"Citation coverage dropped to 50%" doesn't get a release blocked. "$18,600 a month of
+traffic is at risk" does. Same data, different audience.</li>
+<li>The formula is deliberately boring and auditable:
+<code>monthlyRequests × affectedRequestShare × costPerAffectedRequestUsd</code>.</li>
+<li><strong>Prompt drift is more expensive than model drift here</strong> — compliance violations and
+prompt-hash mismatches touch 100% of traffic, while the model-drift defects only
+degrade a share of responses. That's counterintuitive and worth pausing on.</li>
+<li>Requests at risk are <strong>not</strong> summed across metrics — one bad request is one bad
+request, even if it fails three checks.</li>
+<li>📐 Say the quiet part out loud: these are <strong>modeled estimates</strong>, not telemetry.
+Point at the banner. Offer to swap in the customer's real volumes live.</li>
+</ul>
+<hr>
+<h2 id="step-3c--question-3-how-do-i-fix-it-in-microsoft-foundry">Step 3c — Question 3: how do I fix it in Microsoft Foundry?</h2>
+<p>Scroll to <strong>"3 — How do I address it in Microsoft Foundry?"</strong> and switch scenarios again.
+<strong>This is the payoff of the whole demo:</strong> the two drift types produce <em>different</em> plays.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Leading play</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>model drift</strong></td>
+<td>⚠️ <em>Pin the model version</em></td>
+<td>The banner shows approved <code>2024-05-01</code> vs observed <code>2024-09-15</code> — an unreviewed auto-upgrade is the root cause. The prompt is never blamed.</td>
+</tr>
+<tr>
+<td><strong>prompt drift</strong></td>
+<td>🛑 <em>Block the release, close the guardrail gap</em></td>
+<td>A Sev1 compliance violation outranks everything. Followed by Prompt Optimizer. A model rollback is <strong>never</strong> recommended — the model didn't change.</td>
+</tr>
+</tbody></table>
+<p><strong>Talk track:</strong></p>
+<ul>
+<li>Each play names a real Foundry capability and links to Microsoft Learn: model version
+upgrade policy, Prompt Optimizer, built-in agent evaluators, RAG/groundedness
+evaluators, safety evaluators + AI Red Teaming, Agent Monitoring Dashboard.</li>
+<li>Scroll to <strong>standing practices</strong> — shown even on a green baseline: continuous
+evaluation on production traffic, the Agent Monitoring Dashboard, and keeping the
+drift gate in CI. Detection in CI catches what you thought of; continuous evaluation
+catches what you didn't.</li>
+<li>Honesty note: the mapping from signal → play is authored guidance, not an automated
+Foundry integration. Nothing here calls Foundry.</li>
+<li>The mappings are <strong>tested</strong>: <code>remediation.spec.ts</code> asserts that prompt drift never
+recommends a model rollback and model drift never blames the prompt.</li>
+</ul>
+<hr>
+<h2 id="step-4--run-the-dashboards-own-playwright-tests">Step 4 — Run the dashboard's own Playwright tests</h2>
+<pre><code class="hljs bash">npm run <span class="hljs-built_in">test</span>:drift:dashboard
+</code></pre>
+<p><strong>Point out:</strong></p>
+<ul>
+<li>These are ordinary browser-level Playwright specs (<code>tests/drift/dashboard.spec.ts</code>)
+against the exact same static HTML/CSS/JS you just clicked through.</li>
+<li>They assert on the same <code>data-testid</code>s visible in step 3, plus one Chromium-only
+visual regression screenshot and a basic accessibility check.</li>
+<li>Crucially, the dashboard and the pure evaluation specs both import the <strong>same</strong>
+<code>app/drift/evaluator.js</code> and read the <strong>same</strong> JSON fixtures — the UI can never show
+a verdict the automated specs don't independently reproduce.</li>
+</ul>
+<hr>
+<h2 id="step-5--the-capture-→-approve-workflow-talk-through-dont-have-to-run-live">Step 5 — The capture → approve workflow (talk through, don't have to run live)</h2>
+<pre><code class="hljs bash"><span class="hljs-comment"># Capture real responses from a live Foundry endpoint into a *staged* fixture</span>
+npm run drift:capture -- --scenario=model-drift
+
+<span class="hljs-comment"># Dry run — shows a before/after evaluation diff, changes nothing</span>
+npm run drift:update-baseline -- --scenario=model-drift
+
+<span class="hljs-comment"># Explicit promotion of the staged capture to the approved replay fixture</span>
+npm run drift:update-baseline -- --scenario=model-drift --confirm
+</code></pre>
+<blockquote>
+<p><strong>Safe to run live on stage.</strong> Without a Foundry endpoint, <code>drift:capture</code> fails with
+a clear "DRIFT_FOUNDRY_URL is not set" message, and <code>drift:update-baseline</code> refuses to
+act because no staged capture exists. Both are good things to <em>show</em> — they prove the
+workflow can't be triggered accidentally.</p>
+</blockquote>
+<p><strong>Talking point:</strong> "If you had a real Foundry deployment, this is how you'd
+responsibly replace the synthetic-seed fixtures with real captured responses —
+capture stages the data, and updating the baseline requires an explicit <code>--confirm</code>
+flag so nobody accidentally bakes in a bad response as the new 'known good' baseline."</p>
+<hr>
+<h2 id="step-6--ci-wiring-screen-share-the-workflow-file-no-need-to-trigger-a-real-run">Step 6 — CI wiring (screen share the workflow file, no need to trigger a real run)</h2>
+<p>Open <code>.github/workflows/playwright.yml</code> and point out the two new jobs:</p>
+<ul>
+<li><strong><code>drift-evaluation</code></strong> — pure Node.js, no browser install, replay mode, one worker,
+Linux only.</li>
+<li><strong><code>drift-dashboard</code></strong> — targeted Chromium-only install, runs the dashboard specs.</li>
+</ul>
+<p><strong>Point out:</strong> neither job ever calls a live Foundry endpoint. Live mode is
+intentionally excluded from CI/PR automation.</p>
+<hr>
+<h2 id="closing-talking-points">Closing talking points</h2>
+<ul>
+<li>The demo answers the whole question, not just the fun part: <strong>detect</strong> (deterministic
+Playwright specs) → <strong>quantify</strong> (severity + modeled dollar exposure) → <strong>address</strong>
+(a specific Microsoft Foundry play per signal).</li>
+<li>Every "drift" claim here is backed by a <strong>reproducible, deterministic check</strong> you
+can point to in code — not a vibe or an LLM-graded score.</li>
+<li>Detection <em>distinguishes</em> the two failure modes, and that distinction changes the fix:
+model drift → pin the version and gate the upgrade; prompt drift → restore change
+control, then use Prompt Optimizer. Getting that wrong wastes a sprint chasing the
+wrong root cause.</li>
+<li>The three modes (simulate/replay/live) map to three real stages of maturity: a
+scripted demo, a versioned regression suite against captured data, and (when you're
+ready) a real live comparison against a production endpoint.</li>
+<li>Shift-left and shift-right are complementary: the CI gate catches the regressions you
+anticipated; Foundry continuous evaluation catches the ones you didn't.</li>
+<li>This pattern generalizes to any prompt/model change you want to regression-test:
+add a case, add a threshold, capture a real response, and the harness will tell you
+exactly which category of change broke it.</li>
+<li>Close on honesty: the checks are real and tested; the dollar figures are modeled
+assumptions. Offer to re-run the impact panel with the customer's own volumes.</li>
+</ul>
+
+	
+
+</body></html>

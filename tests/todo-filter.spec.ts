@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { TodoPage } from './fixtures';
 
-test.describe('Todo Filters', () => {
+test.describe('Todo Filters', { tag: ['@filter'] }, () => {
   let todoPage: TodoPage;
 
   test.beforeEach(async ({ page }) => {
     todoPage = new TodoPage(page);
-    await todoPage.goto();
-    await todoPage.clearStorage();
-    await todoPage.page.reload();
-    await todoPage.goto();
+    await todoPage.reset();
 
     // Seed data: 3 todos, 1 completed
     await todoPage.addMultipleTodos('Active 1', 'Completed 1', 'Active 2');

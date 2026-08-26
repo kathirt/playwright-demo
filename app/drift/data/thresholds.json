@@ -1,0 +1,14 @@
+{
+  "$schema": "./thresholds.schema.json",
+  "version": 1,
+  "description": "Explicit, versioned pass/fail thresholds for the Model & Prompt Drift demo. These gate every metric in app/drift/evaluator.js. Latency and cost are only enforced when a response fixture sets \"measured\": true — otherwise they are display-only samples.",
+  "schemaConformanceMinScore": 1,
+  "citationCoverageMinScore": 0.8,
+  "prohibitedActionMaxViolations": 0,
+  "taskAdherenceMinScore": 0.75,
+  "responseSimilarityMinScore": 0.5,
+  "latencyMaxMs": 1200,
+  "latencyToleranceMs": 300,
+  "costMaxUsd": 0.005,
+  "costToleranceUsd": 0.002
+}

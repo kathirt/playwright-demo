@@ -1,19 +1,16 @@
 import { test, expect } from '@playwright/test';
 import { TodoPage } from './fixtures';
 
-test.describe('Visual Regression', () => {
+test.describe('Visual Regression', { tag: ['@visual'] }, () => {
   let todoPage: TodoPage;
 
   test.beforeEach(async ({ page }) => {
     todoPage = new TodoPage(page);
-    await todoPage.goto();
-    await todoPage.clearStorage();
-    await todoPage.page.reload();
-    await todoPage.goto();
+    await todoPage.reset();
   });
 
   test('empty state screenshot', async ({ page }) => {
-    await expect(page).toHaveScreenshot('todo-empty.png', {
+    await expect(page).toHaveScreenshot('todo-empty.webp', {
       fullPage: true,
       maxDiffPixelRatio: 0.01,
     });
@@ -29,7 +26,7 @@ test.describe('Visual Regression', () => {
     const ids = await todoPage.getVisibleTodoIds();
     await todoPage.toggleTodo(ids[1]); // mark "Implement API" as done
 
-    await expect(page).toHaveScreenshot('todo-with-items.png', {
+    await expect(page).toHaveScreenshot('todo-with-items.webp', {
       fullPage: true,
       maxDiffPixelRatio: 0.01,
     });
@@ -42,7 +39,7 @@ test.describe('Visual Regression', () => {
     await todoPage.toggleTodo(ids[1]);
     await todoPage.filterByActive();
 
-    await expect(page).toHaveScreenshot('todo-filter-active.png', {
+    await expect(page).toHaveScreenshot('todo-filter-active.webp', {
       fullPage: true,
       maxDiffPixelRatio: 0.01,
     });
@@ -52,7 +49,7 @@ test.describe('Visual Regression', () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await todoPage.addMultipleTodos('Mobile task 1', 'Mobile task 2');
 
-    await expect(page).toHaveScreenshot('todo-mobile.png', {
+    await expect(page).toHaveScreenshot('todo-mobile.webp', {
       fullPage: true,
       maxDiffPixelRatio: 0.02,
     });

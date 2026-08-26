@@ -7,7 +7,13 @@
     "strict": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "allowJs": true
   },
-  "include": ["tests/**/*.ts", "playwright.config.ts", "playwright.service.config.ts"]
+  "include": [
+    "tests/**/*.ts",
+    "playwright.config.ts",
+    "playwright.service.config.ts",
+    "playwright.drift.config.ts"
+  ]
 }

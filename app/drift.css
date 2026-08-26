@@ -1,0 +1,447 @@
+/* ── Reset & Base ─────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Reserve the scrollbar gutter so layout width — and therefore text wrapping —
+   is identical whether or not a scrollbar is shown. Without this, Playwright's
+   full-page screenshot (which hides the scrollbar) reflows the page by a couple
+   of pixels and makes the visual baseline flaky. */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  padding: 2rem 1rem 3rem;
+  color: #333;
+}
+
+.drift-container {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+header {
+  margin-bottom: 1.5rem;
+}
+
+header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.subtitle {
+  font-size: 0.9rem;
+  color: #666;
+  margin-top: 0.35rem;
+}
+
+.subtitle a {
+  color: #667eea;
+}
+
+.honesty-banner {
+  margin-top: 0.85rem;
+  padding: 0.75rem 1rem;
+  background: #fff8e1;
+  border: 1px solid #f0d98c;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #6b5a12;
+}
+
+/* ── Controls ────────────────────────────────────────── */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.control-group label {
+  font-weight: 600;
+  color: #444;
+}
+
+.control-group select {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  min-width: 260px;
+}
+
+#run-button {
+  padding: 0.6rem 1.25rem;
+  background: #667eea;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#run-button:hover {
+  background: #5a6fd6;
+}
+
+/* ── Status ──────────────────────────────────────────── */
+.run-status {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 0.75rem;
+  min-height: 1.2em;
+}
+
+.overall-status {
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.overall-status.status-pass {
+  background: #e6f6ed;
+  color: #1a7f42;
+}
+
+.overall-status.status-fail {
+  background: #fdecea;
+  color: #c0392b;
+}
+
+/* ── Live instructions ───────────────────────────────── */
+.live-instructions {
+  background: #f5f5ff;
+  border: 1px solid #d6d6ff;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.live-instructions h2 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.live-instructions ol {
+  margin: 0.5rem 0 0 1.25rem;
+}
+
+.live-instructions code {
+  background: #eaeaff;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+/* ── Provenance panel ────────────────────────────────── */
+.provenance-panel {
+  background: #f8f9fc;
+  border: 1px solid #e6e8f0;
+  border-radius: 8px;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.85rem;
+}
+
+.provenance-panel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.75rem;
+}
+
+.provenance-panel dt {
+  font-weight: 600;
+  color: #555;
+}
+
+.provenance-panel dd {
+  color: #333;
+  word-break: break-word;
+}
+
+/* ── Case cards ──────────────────────────────────────── */
+#cases {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.case-card {
+  border: 1px solid #e6e6f0;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.case-card h3 {
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.case-card h3.status-pass {
+  color: #1a7f42;
+}
+
+.case-card h3.status-fail {
+  color: #c0392b;
+}
+
+.case-card p {
+  font-size: 0.85rem;
+  color: #555;
+  margin-bottom: 0.4rem;
+}
+
+.model-info {
+  font-family: 'Cascadia Code', 'Courier New', monospace;
+  font-size: 0.8rem !important;
+  color: #777 !important;
+}
+
+.metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+}
+
+.metrics-table th,
+.metrics-table td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid #eee;
+}
+
+.metrics-table th {
+  font-weight: 500;
+  color: #444;
+  width: 45%;
+}
+
+tr.metric-pass td:last-child {
+  color: #1a7f42;
+  font-weight: 600;
+}
+
+tr.metric-fail td:last-child {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+/* ── Section headings for the three demo questions ───── */
+#cases-section h2,
+.impact-panel h2,
+.remediation-panel h2 {
+  font-size: 1.1rem;
+  color: #1a1a2e;
+  margin: 1.75rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid #eceaf6;
+}
+
+#cases-section h2 {
+  margin-top: 0.5rem;
+}
+
+.question-banner {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.question-banner strong {
+  color: #667eea;
+}
+
+.modeled-banner {
+  padding: 0.7rem 1rem;
+  background: #f4f7ff;
+  border: 1px solid #d6ddf5;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: #3d4a6b;
+  margin-bottom: 1rem;
+}
+
+.modeled-banner code {
+  background: #e7ecfb;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  /* Pin an explicit font stack: relying on the browser's default `monospace`
+     resolves inconsistently mid-render and changes text metrics. */
+  font-family: 'Cascadia Code', 'Courier New', monospace;
+  font-size: 0.85em;
+  /* Keep the path on one line: an inline box that may break across two lines
+     re-wraps on relayout (e.g. during a full-page screenshot) and makes the
+     visual baseline flaky by a pixel or two. */
+  white-space: nowrap;
+}
+
+/* ── Business impact panel ───────────────────────────── */
+.impact-headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.impact-stat {
+  flex: 1 1 160px;
+  background: #f8f9fc;
+  border: 1px solid #e6e8f0;
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.impact-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #777;
+}
+
+.impact-stat strong {
+  font-size: 1.05rem;
+  line-height: 1.5rem;
+  color: #1a1a2e;
+}
+
+.impact-stat strong.status-pass {
+  color: #1a7f42;
+}
+
+.impact-stat strong.status-fail {
+  color: #c0392b;
+}
+
+.impact-case {
+  border: 1px solid #e6e6f0;
+  border-radius: 10px;
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 0.9rem;
+}
+
+.impact-case h3 {
+  font-size: 0.95rem;
+  color: #c0392b;
+  margin-bottom: 0.3rem;
+}
+
+.impact-context {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+tr.impact-rationale-row td {
+  font-size: 0.78rem;
+  color: #666;
+  padding-top: 0;
+  font-style: italic;
+}
+
+/* ── Foundry remediation panel ───────────────────────── */
+.model-change-banner {
+  padding: 0.65rem 0.95rem;
+  background: #fff4e5;
+  border: 1px solid #f0cf9c;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #8a5a12;
+  margin-bottom: 0.9rem;
+}
+
+.remediation-card {
+  border: 1px solid #e6e6f0;
+  border-left: 4px solid #667eea;
+  border-radius: 10px;
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 0.9rem;
+}
+
+.remediation-card.standing {
+  border-left-color: #1a7f42;
+}
+
+.remediation-card h3 {
+  font-size: 0.95rem;
+  color: #1a1a2e;
+  margin-bottom: 0.3rem;
+}
+
+.remediation-card h4 {
+  font-size: 0.9rem;
+  color: #1a1a2e;
+  margin-bottom: 0.3rem;
+}
+
+.remediation-card p {
+  font-size: 0.83rem;
+  color: #555;
+  margin-bottom: 0.35rem;
+}
+
+.foundry-capability {
+  font-weight: 600;
+  color: #4a5ac0 !important;
+}
+
+.remediation-trigger {
+  font-family: 'Cascadia Code', 'Courier New', monospace;
+  font-size: 0.75rem !important;
+  color: #777 !important;
+}
+
+.remediation-card ol {
+  margin: 0.4rem 0 0.6rem 1.25rem;
+  font-size: 0.83rem;
+  color: #444;
+}
+
+.remediation-card ol li {
+  margin-bottom: 0.25rem;
+}
+
+.remediation-card a {
+  font-size: 0.82rem;
+  color: #667eea;
+}
+
+/* ── Responsive ──────────────────────────────────────── */
+@media (max-width: 600px) {
+  .drift-container {
+    padding: 1.25rem;
+  }
+
+  .control-group select {
+    min-width: 100%;
+  }
+}

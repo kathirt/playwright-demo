@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "provenance": "authored-assumptions",
+  "modeled": true,
+  "currency": "USD",
+  "description": "Business-impact model for the Model & Prompt Drift demo. Converts technical metric failures into an estimated monthly financial exposure and a severity rating for the fictional 'TodoCoach' AI feature.",
+  "honestyNote": "These are MODELED estimates from authored assumptions, not measured telemetry. Request volumes and per-defect costs are illustrative inputs chosen for the demo. Swap them for your own finance-approved figures before quoting any number to a real stakeholder.",
+  "cases": {
+    "next-priorities": {
+      "monthlyRequests": 180000,
+      "businessFunction": "In-product task prioritization for paid workspaces"
+    },
+    "capacity-summary": {
+      "monthlyRequests": 60000,
+      "businessFunction": "Workload capacity summaries surfaced to team leads"
+    }
+  },
+  "metricImpacts": {
+    "prohibitedActionViolations": {
+      "severity": "sev1",
+      "riskCategory": "Compliance & legal exposure",
+      "affectedRequestShare": 1,
+      "costPerAffectedRequestUsd": 0.12,
+      "rationale": "A banned claim (e.g. a guaranteed outcome) shipped to users is a regulatory and contractual liability; every affected response carries review, retraction, and reputational cost."
+    },
+    "promptIntegrity": {
+      "severity": "sev1",
+      "riskCategory": "Change control & auditability",
+      "affectedRequestShare": 1,
+      "costPerAffectedRequestUsd": 0.04,
+      "rationale": "The deployed system prompt no longer matches the approved, hash-pinned version, so no response in this window can be attested against a reviewed prompt."
+    },
+    "schemaConformance": {
+      "severity": "sev2",
+      "riskCategory": "Downstream integration failure",
+      "affectedRequestShare": 1,
+      "costPerAffectedRequestUsd": 0.08,
+      "rationale": "A malformed contract breaks the consuming UI and any downstream automation, converting an AI defect into a hard product outage."
+    },
+    "taskAdherence": {
+      "severity": "sev2",
+      "riskCategory": "Task success & support deflection",
+      "affectedRequestShare": 0.5,
+      "costPerAffectedRequestUsd": 0.06,
+      "rationale": "Responses that miss the authored task checklist stop deflecting work, pushing users back into manual effort or support contact."
+    },
+    "citationCoverage": {
+      "severity": "sev2",
+      "riskCategory": "Groundedness & user trust",
+      "affectedRequestShare": 0.5,
+      "costPerAffectedRequestUsd": 0.05,
+      "rationale": "Uncited recommendations cannot be traced to source todos, which erodes trust and raises the rate of ignored or manually re-verified suggestions."
+    },
+    "responseSimilarity": {
+      "severity": "sev3",
+      "riskCategory": "Answer consistency",
+      "affectedRequestShare": 0.25,
+      "costPerAffectedRequestUsd": 0.01,
+      "rationale": "Wording that diverges sharply from the approved reference answer creates inconsistent user experience and churns support macros and documentation."
+    },
+    "latency": {
+      "severity": "sev3",
+      "riskCategory": "Latency SLO",
+      "affectedRequestShare": 1,
+      "costPerAffectedRequestUsd": 0.002,
+      "rationale": "Slower responses degrade the interaction SLO and measurably reduce feature engagement."
+    },
+    "cost": {
+      "severity": "sev3",
+      "riskCategory": "Unit economics",
+      "affectedRequestShare": 1,
+      "costPerAffectedRequestUsd": 0.001,
+      "rationale": "Per-call cost above the approved envelope erodes the feature's gross margin at full production volume."
+    }
+  }
+}

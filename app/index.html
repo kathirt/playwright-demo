@@ -11,6 +11,7 @@
     <header>
       <h1 data-testid="app-title">📝 Todo App</h1>
       <p class="subtitle">Azure App Testing &amp; Playwright Demo</p>
+      <p class="subtitle"><a href="drift.html" data-testid="drift-dashboard-link">🩺 Model &amp; Prompt Drift Dashboard</a></p>
     </header>
 
     <form data-testid="todo-form" class="todo-form">
@@ -19,19 +20,20 @@
         data-testid="todo-input"
         class="todo-input"
         placeholder="What needs to be done?"
+        aria-label="New todo"
         autocomplete="off"
         required
       />
       <button type="submit" data-testid="add-button" class="add-button">Add</button>
     </form>
 
-    <nav class="filters" data-testid="filters">
+    <nav class="filters" data-testid="filters" aria-label="Todo filters">
       <button data-testid="filter-all" class="filter-btn active" data-filter="all">All</button>
       <button data-testid="filter-active" class="filter-btn" data-filter="active">Active</button>
       <button data-testid="filter-completed" class="filter-btn" data-filter="completed">Completed</button>
     </nav>
 
-    <ul data-testid="todo-list" class="todo-list"></ul>
+    <ul data-testid="todo-list" class="todo-list" aria-label="Todo list"></ul>
 
     <footer class="todo-footer" data-testid="todo-footer">
       <span data-testid="todo-count" class="todo-count">0 items left</span>

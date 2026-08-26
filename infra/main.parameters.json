@@ -7,6 +7,12 @@
     },
     "location": {
       "value": "${AZURE_LOCATION}"
+    },
+    "testRunnerPrincipalId": {
+      "value": "${AZURE_PRINCIPAL_ID}"
+    },
+    "testRunnerPrincipalType": {
+      "value": "${AZURE_PRINCIPAL_TYPE=User}"
     }
   }
 }

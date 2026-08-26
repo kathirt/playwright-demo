@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { TodoPage } from './fixtures';
 
-test.describe('Todo Persistence (localStorage)', () => {
+test.describe('Todo Persistence (localStorage)', { tag: ['@persistence'] }, () => {
   let todoPage: TodoPage;
 
   test.beforeEach(async ({ page }) => {
     todoPage = new TodoPage(page);
-    await todoPage.goto();
-    await todoPage.clearStorage();
-    await todoPage.page.reload();
-    await todoPage.goto();
+    await todoPage.reset();
   });
 
   test('should persist todos after page reload', async () => {
