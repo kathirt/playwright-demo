@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
 
 jobs:
   # ── Job 1: Deploy the Todo app to Azure Static Web Apps ────────────────
@@ -39,6 +39,10 @@ jobs:
     name: Playwright Tests (Cloud)
     needs: deploy
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser-os: [linux, windows]
     steps:
       - uses: actions/checkout@v4
 
@@ -51,8 +55,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+      # No `playwright install` here — browsers are hosted in Azure.
 
       - name: Azure Login (OIDC)
         uses: azure/login@v2
@@ -60,19 +63,29 @@ jobs:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          enable-AzPSSession: true
 
       - name: Run Playwright tests on Playwright Workspaces
         run: npx playwright test -c playwright.service.config.ts --workers=20
         env:
           PLAYWRIGHT_SERVICE_URL: ${{ secrets.PLAYWRIGHT_SERVICE_URL }}
+          PLAYWRIGHT_SERVICE_OS: ${{ matrix.browser-os }}
+          PLAYWRIGHT_SERVICE_RUN_NAME: ci-${{ github.ref_name }}-${{ github.run_id }}-${{ matrix.browser-os }}
           APP_URL: ${{ needs.deploy.outputs.static-web-app-url }}
           CI: true
+
+      - name: Link to Azure portal test run
+        if: ${{ !cancelled() }}
+        run: |
+          echo "### Playwright Workspaces run (${{ matrix.browser-os }})" >> $GITHUB_STEP_SUMMARY
+          echo "View traces and reports in the Azure portal under **Test runs**." >> $GITHUB_STEP_SUMMARY
+          echo "Run name: \`ci-${{ github.ref_name }}-${{ github.run_id }}-${{ matrix.browser-os }}\`" >> $GITHUB_STEP_SUMMARY
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser-os }}
           path: playwright-report/
           retention-days: 30
 
@@ -80,7 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: test-results
+          name: test-results-${{ matrix.browser-os }}
           path: test-results/
           retention-days: 7
 
@@ -101,7 +114,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests locally
         run: npx playwright test --project=chromium
@@ -113,5 +126,70 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: playwright-report-local
+          path: playwright-report/
+          retention-days: 14
+
+  # ── Job 4: Model & Prompt Drift evaluation (pure Node, no browser) ─────
+  # Honest framing: this job only exercises "simulate" and "replay" modes —
+  # deterministic authored/stored fixtures. It never makes a live Foundry
+  # call, so it needs no Azure credentials and runs on every PR safely.
+  drift-evaluation:
+    name: Model & Prompt Drift (Evaluation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # No `playwright install` here — these specs never launch a browser.
+      - name: Run drift evaluation specs (simulate + replay, 1 worker)
+        run: npm run test:drift
+        env:
+          CI: true
+
+      - name: Upload drift evaluation report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: drift-evaluation-report
+          path: playwright-report/
+          retention-days: 14
+
+  # ── Job 5: Model & Prompt Drift dashboard UI (targeted Chromium only) ──
+  drift-dashboard:
+    name: Model & Prompt Drift (Dashboard UI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run drift dashboard UI tests (Chromium only)
+        run: npm run test:drift:dashboard
+        env:
+          CI: true
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: drift-dashboard-report
           path: playwright-report/
           retention-days: 14
